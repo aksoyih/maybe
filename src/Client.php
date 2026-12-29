@@ -8,7 +8,7 @@ use Closure;
 use SensitiveParameter;
 
 /** Talks to the OpenRouter Decisions API */
-final readonly class Client
+final readonly class Client implements Model
 {
     public const string MODEL = 'perplexity/pplx-decider-v1.3:free';
     private const string URL = 'https://openrouter.ai/api/v1/decisions';
@@ -29,23 +29,9 @@ final readonly class Client
         return new self($key, getenv('MAYBE_MODEL') ?: self::MODEL);
     }
 
-    /**
-     * @param string|array<mixed> $state
-     * @param array<string, array<string, mixed>> $questions
-     * @return array<string, array<string, mixed>> one answer per question
-     */
     public function ask(string|array $state, array $questions): array
     {
-        $body = json_encode(['model' => $this->model, 'state' => $state, 'questions' => $questions], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-        [$status, $reply] = $this->send !== null ? ($this->send)($body) : $this->post($body);
-        $data = json_decode($reply, true);
-        $data = is_array($data) ? $data : [];
-
-        if ($status !== 200) {
-            $message = is_array($data['error'] ?? null) ? ($data['error']['message'] ?? null) : null;
-
-            throw new MaybeException(is_string($message) ? $message : "The model answered with status $status.", $status);
-        }
+        $data = Http::post(self::URL, $this->key, ['model' => $this->model, 'state' => $state, 'questions' => $questions], $this->timeout, $this->send);
 
         $answers = [];
         foreach (array_keys($questions) as $name) {
@@ -58,23 +44,5 @@ final readonly class Client
         }
 
         return $answers;
-    }
-
-    /** @return array{int, string} */
-    private function post(string $body): array
-    {
-        $curl = curl_init(self::URL);
-        curl_setopt_array($curl, [
-            CURLOPT_POSTFIELDS => $body,
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json', "Authorization: Bearer $this->key"],
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => $this->timeout,
-        ]);
-        $reply = curl_exec($curl);
-        if (!is_string($reply)) {
-            throw new MaybeException('OpenRouter could not be reached: ' . curl_error($curl));
-        }
-
-        return [curl_getinfo($curl, CURLINFO_RESPONSE_CODE), $reply];
     }
 }

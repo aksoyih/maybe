@@ -57,6 +57,33 @@ Maybe::using(new Client($key, model: 'perplexity/pplx-decider-v1.3:free', timeou
 
 `MAYBE_MODEL` in the environment does the same for the model. Free models on OpenRouter allow 50 requests a day, or 1,000 once the account has bought 10 credits.
 
+## Other models
+
+`ChatClient` asks a chat model through any OpenAI-compatible API that returns `logprobs`. With a local model, the text never leaves your server:
+
+```php
+use Aksoyih\Maybe\ChatClient;
+
+// Ollama on your own machine
+Maybe::using(new ChatClient('http://localhost:11434/v1', 'qwen3:4b-instruct'));
+
+// A hosted model
+Maybe::using(new ChatClient('https://openrouter.ai/api/v1', 'deepseek/deepseek-v4.1-flash-1214', $key, options: [
+    'reasoning' => ['enabled' => false],
+    'provider' => ['require_parameters' => true],
+]));
+```
+
+The probability is how likely the model was to start its answer with Yes instead of No. That is measured, not a number the model writes down, but keep in mind:
+
+- **Choose your threshold again after switching models.** "Do you offer refunds?" as a refund request got 0.30 from the default model, 0.04 from DeepSeek V4.1 Flash and 0.99 from the local Qwen3 4B.
+- **Small models make more mistakes.** Of the 28 examples below, DeepSeek got 28 right and the local Qwen3 4B 25; it took questions about refunds for refund requests.
+- Reasoning has to be off, and some models always reason (`qwen3:4b` in Ollama does, `qwen3:4b-instruct` does not). How to do that differs per API, which is what `options` is for: its fields are added to the request, and `null` removes one.
+- It answers `is()` and `each()`, with one request per condition. `which()` and `rate()` throw a `BadMethodCallException`.
+- Without usable `logprobs` it throws a `MaybeException`.
+
+For anything else, implement the `Model` interface and pass it to `Maybe::using()`.
+
 ## How good is it?
 
 On 29 December 2026 the default model got 28 of 28 clear examples right (English and Turkish, sarcasm included), taking about 0.2 seconds each. That is a small set written by hand, not a benchmark. Two things it showed:
@@ -64,7 +91,7 @@ On 29 December 2026 the default model got 28 of 28 clear examples right (English
 - "Do you offer refunds?" scored 0.30 as a refund request. Pick thresholds by trying your own texts.
 - A text that told the model what to answer moved one result from close to 0 up to 0.20. Do not let Maybe alone guard anything that matters.
 
-The text leaves your server: it goes to OpenRouter and the company that runs the model.
+With the default model the text leaves your server: it goes to OpenRouter and the company that runs the model.
 
 ## Playground
 

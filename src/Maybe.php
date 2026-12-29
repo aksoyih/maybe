@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 final class Maybe
 {
-    private static ?Client $client = null;
+    private static ?Model $client = null;
 
     /** @param string|array<mixed> $about */
     public function __construct(private readonly string|array $about)
@@ -19,8 +19,8 @@ final class Maybe
         }
     }
 
-    /** Sets the client for every call. Null goes back to the one from the environment. */
-    public static function using(?Client $client): void
+    /** Sets what answers every call. Null goes back to the client from the environment. */
+    public static function using(?Model $client): void
     {
         self::$client = $client;
     }

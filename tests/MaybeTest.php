@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Aksoyih\Maybe\Tests;
 
+use Aksoyih\Maybe\ChatClient;
 use Aksoyih\Maybe\Client;
 use Aksoyih\Maybe\Maybe;
 use Aksoyih\Maybe\MaybeException;
+use BadMethodCallException;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -103,6 +105,7 @@ final class MaybeTest extends TestCase
     {
         return [
             'limit' => [['error' => ['message' => 'Rate limit exceeded', 'code' => 429]], 429, 'Rate limit exceeded', 429],
+            'provider' => [['error' => ['message' => 'Provider returned error', 'metadata' => ['raw' => 'Logprobs are not enabled']]], 400, 'Provider returned error: Logprobs are not enabled', 400],
             'not json' => ['<html>', 502, 'The model answered with status 502.', 502],
             'no answer' => [['answers' => []], 200, 'The reply has no answer for "answer".', 0],
             'no number' => [['answers' => ['answer' => ['noul' => 'yes']]], 200, 'The reply has no usable number.', 0],
@@ -119,5 +122,51 @@ final class MaybeTest extends TestCase
 
         $this->expectExceptionMessage('No fake answer for "Is this a joke?".');
         maybe('text')->is('a joke');
+    }
+
+    /**
+     * @param array<string, float> $tokens token => probability
+     * @param array<string, mixed> $options
+     */
+    private function chat(array $tokens, array $options = []): void
+    {
+        $top = array_map(fn ($token, $p) => ['token' => $token, 'logprob' => log($p)], array_keys($tokens), $tokens);
+        Maybe::using(new ChatClient('http://localhost/v1/', 'local', options: $options, send: function (string $body) use ($top): array {
+            $this->sent[] = json_decode($body, true);
+
+            return [200, json_encode(['choices' => [['logprobs' => $top === [] ? null : ['content' => [['top_logprobs' => $top]]]]]])];
+        }));
+    }
+
+    public function test_a_chat_model_answers_with_the_chance_of_yes(): void
+    {
+        $this->chat(['Yes' => 0.5, ' yes' => 0.1, 'No' => 0.2, 'Maybe' => 0.2], ['reasoning_effort' => 'none', 'max_tokens' => null]);
+        $answers = maybe('Now!')->each(['angry' => 'an angry customer', 'spam' => 'spam']);
+
+        self::assertEqualsWithDelta(0.75, $answers['angry']->value, 1e-9);
+        self::assertCount(2, $this->sent);
+        self::assertStringContainsString("Now!\n</text>\n\nIs this an angry customer?", $this->sent[0]['messages'][1]['content']);
+        self::assertSame('none', $this->sent[0]['reasoning_effort']);
+        self::assertArrayNotHasKey('max_tokens', $this->sent[0]);
+    }
+
+    public function test_a_chat_model_without_a_usable_number_throws(): void
+    {
+        foreach (['returned no logprobs' => [], 'did not answer with Yes or No' => ['<think>' => 0.9, 'Yes' => 0.1]] as $message => $tokens) {
+            $this->chat($tokens);
+            try {
+                maybe('text')->is('spam');
+                self::fail('A number was made up');
+            } catch (MaybeException $e) {
+                self::assertStringContainsString($message, $e->getMessage());
+            }
+        }
+    }
+
+    public function test_a_chat_model_cannot_pick_or_rate(): void
+    {
+        $this->chat(['Yes' => 1.0]);
+        $this->expectException(BadMethodCallException::class);
+        maybe('text')->which('Which team?', ['returns', 'billing']);
     }
 }
