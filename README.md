@@ -8,6 +8,10 @@ if (maybe($email)->is('an angry customer')->above(0.8)) {
 }
 ```
 
+```bash
+composer require aksoyih/maybe
+```
+
 Maybe sends the text and the condition to a decision model, which answers with a probability instead of a chat reply. Your code decides where to draw the line. It needs PHP 8.4, the curl extension and an [OpenRouter](https://openrouter.ai) key in `OPENROUTER_API_KEY`. It has no other dependencies.
 
 ## What you can ask
@@ -79,3 +83,7 @@ It allows 15 questions a minute per visitor and 900 a day in total, and keeps an
 composer install
 vendor/bin/phpunit && vendor/bin/phpstan analyse && vendor/bin/pint --test
 ```
+
+## License
+
+MIT. The playground's fonts, Newsreader and Hanken Grotesk, are under the SIL Open Font License; its text is next to them in `playground/public/fonts/`.
