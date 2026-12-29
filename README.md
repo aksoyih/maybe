@@ -41,7 +41,7 @@ An array works in place of the text: `maybe(['title' => $title, 'body' => $body]
 
 ## When it cannot answer
 
-- `MaybeException`: the model could not be asked. `getCode()` is the HTTP status (429 is the rate limit), or 0 without a usable reply. Decide what your code does then; Maybe never guesses.
+- `MaybeException`: the model could not be asked. `getCode()` is the HTTP status (429 means the model is busy or a limit is used up), or 0 without a usable reply. Decide what your code does then; Maybe never guesses.
 - `InvalidArgumentException`: the text or the condition is empty. The model answers "nothing" with a confident-looking number, so Maybe does not ask.
 
 ## In your tests
@@ -56,6 +56,8 @@ Maybe::using(null);                          // back to the real client
 ```php
 Maybe::using(new Client($key, model: 'perplexity/pplx-decider-v1.3:free', timeout: 10));
 ```
+
+When the model is busy (429), Maybe asks again after 1, 2 and 4 seconds, so a call can take about 7 seconds longer before it throws. `retries: 0` turns that off, for example where a visitor is waiting. `ChatClient` takes it too.
 
 `MAYBE_MODEL` in the environment does the same for the model. Free models on OpenRouter allow 50 requests a day, or 1,000 once the account has bought 10 credits.
 

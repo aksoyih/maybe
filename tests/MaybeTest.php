@@ -30,7 +30,7 @@ final class MaybeTest extends TestCase
             $this->sent = json_decode($body, true);
 
             return [$status, is_string($reply) ? $reply : json_encode($reply)];
-        }));
+        }, retries: 0));
     }
 
     public function test_it_asks_a_condition_as_a_question(): void
@@ -110,6 +110,35 @@ final class MaybeTest extends TestCase
             'no answer' => [['answers' => []], 200, 'The reply has no answer for "answer".', 0],
             'no number' => [['answers' => ['answer' => ['noul' => 'yes']]], 200, 'The reply has no usable number.', 0],
         ];
+    }
+
+    public function test_a_busy_model_is_asked_again(): void
+    {
+        $calls = 0;
+        $busyOnce = static function () use (&$calls): array {
+            return ++$calls === 1 ? [429, '{"error":{"message":"busy"}}'] : [200, '{"answers":{"answer":{"noul":0.9}}}'];
+        };
+
+        Maybe::using(new Client('key', send: $busyOnce));
+        $this->assertSame(0.9, maybe('text')->is('spam')->value);
+        $this->assertSame(2, $calls);
+    }
+
+    public function test_other_failures_are_not_asked_again(): void
+    {
+        $calls = 0;
+        Maybe::using(new Client('key', send: static function () use (&$calls): array {
+            $calls++;
+
+            return [500, '{}'];
+        }));
+
+        try {
+            maybe('text')->is('spam');
+            $this->fail('It should have thrown.');
+        } catch (MaybeException $e) {
+            $this->assertSame([500, 1], [$e->getCode(), $calls]);
+        }
     }
 
     public function test_fake_answers_without_a_request(): void

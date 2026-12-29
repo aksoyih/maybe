@@ -13,12 +13,16 @@ final readonly class Client implements Model
     public const string MODEL = 'perplexity/pplx-decider-v1.3:free';
     private const string URL = 'https://openrouter.ai/api/v1/decisions';
 
-    /** @param (Closure(string): array{int, string})|null $send takes the JSON body, returns the status and the reply */
+    /**
+     * @param (Closure(string): array{int, string})|null $send takes the JSON body, returns the status and the reply
+     * @param int $retries how often to ask again when the model is busy (429), after 1, 2, 4... seconds
+     */
     public function __construct(
         #[SensitiveParameter] private string $key,
         private string $model = self::MODEL,
         private int $timeout = 10,
         private ?Closure $send = null,
+        private int $retries = 3,
     ) {
     }
 
@@ -31,7 +35,7 @@ final readonly class Client implements Model
 
     public function ask(string|array $state, array $questions): array
     {
-        $data = Http::post(self::URL, $this->key, ['model' => $this->model, 'state' => $state, 'questions' => $questions], $this->timeout, $this->send);
+        $data = Http::post(self::URL, $this->key, ['model' => $this->model, 'state' => $state, 'questions' => $questions], $this->timeout, $this->send, $this->retries);
 
         $answers = [];
         foreach (array_keys($questions) as $name) {

@@ -13,12 +13,19 @@ final class Http
     /**
      * @param array<string, mixed> $body
      * @param (Closure(string): array{int, string})|null $send replaces the request in tests
+     * @param int $retries how often to ask again when the answer is 429, after 1, 2, 4... seconds
      * @return array<mixed> the decoded reply
      */
-    public static function post(string $url, #[SensitiveParameter] ?string $key, array $body, int $timeout, ?Closure $send): array
+    public static function post(string $url, #[SensitiveParameter] ?string $key, array $body, int $timeout, ?Closure $send, int $retries): array
     {
         $json = json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-        [$status, $reply] = $send !== null ? $send($json) : self::send($url, $key, $json, $timeout);
+        for ($try = 0; ; $try++) {
+            [$status, $reply] = $send !== null ? $send($json) : self::send($url, $key, $json, $timeout);
+            if ($status !== 429 || $try >= $retries) {
+                break;
+            }
+            sleep(2 ** $try); // ponytail: also waits when a daily limit is used up, read the message if that hurts
+        }
         $data = json_decode($reply, true);
         $data = is_array($data) ? $data : [];
 

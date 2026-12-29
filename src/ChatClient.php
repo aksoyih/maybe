@@ -20,6 +20,7 @@ final readonly class ChatClient implements Model
      * @param string $url the base address, such as http://localhost:11434/v1
      * @param array<string, mixed> $options extra fields for the request; null removes a field
      * @param (Closure(string): array{int, string})|null $send takes the JSON body, returns the status and the reply
+     * @param int $retries how often to ask again when the model is busy (429), after 1, 2, 4... seconds
      */
     public function __construct(
         private string $url,
@@ -28,6 +29,7 @@ final readonly class ChatClient implements Model
         private array $options = [],
         private int $timeout = 30,
         private ?Closure $send = null,
+        private int $retries = 3,
     ) {
     }
 
@@ -60,7 +62,7 @@ final readonly class ChatClient implements Model
             'logprobs' => true,
             'top_logprobs' => 10,
             ...$this->options,
-        ], static fn (mixed $value): bool => $value !== null), $this->timeout, $this->send);
+        ], static fn (mixed $value): bool => $value !== null), $this->timeout, $this->send, $this->retries);
 
         $tokens = $reply;
         foreach (['choices', 0, 'logprobs', 'content', 0, 'top_logprobs'] as $step) {
