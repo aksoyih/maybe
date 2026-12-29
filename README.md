@@ -64,7 +64,7 @@ The text leaves your server: it goes to OpenRouter and the company that runs the
 
 ## Playground
 
-`playground/` is a small page to try conditions and drag the threshold.
+Try conditions and drag the threshold at [maybe.halukaksoy.dev](https://maybe.halukaksoy.dev). The page is in `playground/`; to run your own:
 
 ```bash
 echo "OPENROUTER_API_KEY=..." > .env
