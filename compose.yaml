@@ -1,7 +1,0 @@
-services:
-  playground:
-    build: .
-    ports:
-      - "127.0.0.1:8185:80"
-    env_file: .env # OPENROUTER_API_KEY, and MAYBE_MODEL to use another model
-    restart: unless-stopped

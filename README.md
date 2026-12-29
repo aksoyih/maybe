@@ -14,6 +14,8 @@ composer require aksoyih/maybe
 
 Maybe sends the text and the condition to a decision model, which answers with a probability instead of a chat reply. Your code decides where to draw the line. It needs PHP 8.4, the curl extension and an [OpenRouter](https://openrouter.ai) key in `OPENROUTER_API_KEY`. It has no other dependencies.
 
+Try it in the browser at [maybe.halukaksoy.dev](https://maybe.halukaksoy.dev).
+
 ## What you can ask
 
 ```php
@@ -93,17 +95,6 @@ On 29 December 2026 the default model got 28 of 28 clear examples right (English
 
 With the default model the text leaves your server: it goes to OpenRouter and the company that runs the model.
 
-## Playground
-
-Try conditions and drag the threshold at [maybe.halukaksoy.dev](https://maybe.halukaksoy.dev). The page is in `playground/`; to run your own:
-
-```bash
-echo "OPENROUTER_API_KEY=..." > .env
-docker compose up -d --build   # http://localhost:8185
-```
-
-It allows 15 questions a minute per visitor and 900 a day in total, and keeps answers in memory for a day. It trusts the `CF-Connecting-IP` header, so run it behind Cloudflare.
-
 ## Development
 
 ```bash
@@ -113,4 +104,4 @@ vendor/bin/phpunit && vendor/bin/phpstan analyse && vendor/bin/pint --test
 
 ## License
 
-MIT. The playground's fonts, Newsreader and Hanken Grotesk, are under the SIL Open Font License; its text is next to them in `playground/public/fonts/`.
+MIT

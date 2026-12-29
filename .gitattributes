@@ -7,10 +7,6 @@
 phpunit.xml export-ignore
 README.md export-ignore
 tests/ export-ignore
-playground/ export-ignore
-Dockerfile export-ignore
-compose.yaml export-ignore
-.dockerignore export-ignore
 .github/ export-ignore
 phpstan.neon export-ignore
 pint.json export-ignore
