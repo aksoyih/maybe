@@ -143,8 +143,10 @@ async function ask() {
   button.disabled = true;
   $('status').textContent = 'Asking…';
   try {
+    const pause = new Promise(done => setTimeout(done, 500 + Math.random() * 400)); // remembered answers come at the pace of new ones
     const response = await fetch('ask.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, text, condition }), signal: AbortSignal.timeout(15000) });
     const data = await response.json();
+    await pause;
     if (!response.ok) throw new Error(data.error);
     tabs[asked].answer = data.answer;
     tabs[asked].stale = false;

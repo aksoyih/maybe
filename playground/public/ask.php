@@ -50,15 +50,14 @@ if (mb_strlen($text) > 2000 || mb_strlen($condition) > 200) {
     answer(422, 'error', 'That is too long. The limit is 2,000 characters of text and 200 for the condition.');
 }
 
-$ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '';
-if (!within('ip:' . (is_string($ip) ? $ip : ''), PER_MINUTE, 60)) {
-    answer(429, 'error', 'That was a lot of questions. Try again in a minute.');
-}
-
 $known = 'answer:' . hash('sha256', $mode . "\0" . $condition . "\0" . $text);
 $answer = apcu_fetch($known, $found);
 if ($found) {
     answer(200, 'answer', $answer);
+}
+$ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '';
+if (!within('ip:' . (is_string($ip) ? $ip : ''), PER_MINUTE, 60)) {
+    answer(429, 'error', 'That was a lot of questions. Try again in a minute.');
 }
 if (!within('day:' . gmdate('Y-m-d'), PER_DAY, 86_400)) {
     answer(429, 'error', 'The free questions for today are used up. Try again tomorrow.');
