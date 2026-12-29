@@ -9,6 +9,27 @@
   <link rel="preload" href="fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <!-- Inside another page (halukaksoy.dev/projects-maybe/) only the tool itself shows -->
+  <script>if (self !== top) document.documentElement.className = 'embedded'</script>
+  <style>
+    .embedded :is(header, .intro) { display: none; }
+    .embedded body { --pad: clamp(16px, 3.4vw, 28px); }
+    .embedded main { padding: 28px 0 24px; gap: 0 40px; }
+    .embedded form { margin-top: 0; }
+    .embedded .result { grid-row: 1 / -1; }
+    .embedded .odds { font-size: 84px; }
+    .embedded .field canvas { aspect-ratio: 5 / 3; }
+    .embedded footer { padding: 14px 0; }
+    @media (min-width: 640px) and (max-width: 860px) { .embedded main { display: grid; } .embedded .result { margin-top: 0; } }
+    /* On a phone the answer comes right below the button, and the examples after it */
+    @media (max-width: 639px) {
+      .embedded main { display: flex; flex-direction: column; }
+      .embedded form { display: contents; }
+      .embedded .result { order: 1; margin-top: 40px; }
+      .embedded .examples { order: 2; margin-top: 24px; }
+      .embedded pre { display: none; }
+    }
+  </style>
 </head>
 <body>
 <header>
