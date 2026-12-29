@@ -12,8 +12,7 @@ require __DIR__ . '/../../vendor/autoload.php';
 const PER_MINUTE = 15;
 const PER_DAY = 900; // for all visitors together, below the 1,000 a day that OpenRouter allows on free models once an account has bought 10 credits (50 before that)
 
-/** @param float|string|array<string, mixed> $value */
-function answer(int $status, string $key, float|string|array $value): never
+function answer(int $status, string $key, mixed $value): never
 {
     http_response_code($status);
     header('Content-Type: application/json');
