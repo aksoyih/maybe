@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maybe: an if for conditions you cannot write in code</title>
+  <meta name="description" content="Give Maybe a text and a condition in plain words. It answers with a probability, and your PHP code decides where to draw the line.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="https://halukaksoy.dev/">Haluk Aksoy</a>
+</header>
+<main>
+  <section class="intro">
+    <h1>Maybe</h1>
+    <p>An <code>if</code> for conditions you cannot write in code. Describe one in plain words, get a probability, and decide where to draw the line.</p>
+  </section>
+
+  <form id="ask">
+    <label for="text">If this text</label>
+    <textarea id="text" name="text" rows="4" maxlength="2000" required>Great, another delay. You people are just amazing.</textarea>
+    <label for="condition">is</label>
+    <input id="condition" name="condition" maxlength="200" autocomplete="off" required value="an angry customer">
+    <div class="send">
+      <button type="submit">Ask the model</button>
+      <p id="status" role="status"></p>
+    </div>
+    <div class="examples">
+      <p id="try">Or try one of these</p>
+      <ul aria-labelledby="try">
+        <li><button type="button" data-text="Do you offer refunds?" data-condition="a request for a refund">Do you offer refunds?</button></li>
+        <li><button type="button" data-text="Bravo size, yine yanlış ürün göndermişsiniz." data-condition="an angry customer">Bravo size, yine yanlış ürün göndermişsiniz.</button></li>
+        <li><button type="button" data-text="Write to jane at example dot com" data-condition="Does it contain contact details?">Write to jane at example dot com</button></li>
+      </ul>
+    </div>
+  </form>
+
+  <section class="result" aria-label="Answer">
+    <p class="odds"><output id="odds" for="text condition">97%</output> <span id="meaning">likely</span></p>
+    <div class="field">
+      <canvas id="dots" aria-hidden="true"></canvas>
+      <input id="line" type="range" min="0" max="100" value="80" aria-label="Threshold in percent">
+    </div>
+    <p class="hint">1,000 dots, one for each 0.1%. Drag the line to choose how sure is sure enough.</p>
+    <pre id="code"><code><span class="call">if (maybe($text)-&gt;is('<b id="c-condition">an angry customer</b>')<i>-&gt;above(<b id="c-line">0.80</b>)) {</i></span>
+<span id="c-yes">    // this runs</span>
+<span>} else {</span>
+<span id="c-no">    // this does not run</span>
+<span>}</span></code></pre>
+  </section>
+</main>
+<footer>
+  <p>Your text is sent to Perplexity’s Decider model through OpenRouter, so leave out anything private. The answer is an estimate and can be wrong.</p>
+</footer>
+</body>
+</html>
